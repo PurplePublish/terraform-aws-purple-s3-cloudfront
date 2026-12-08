@@ -49,6 +49,49 @@
       }
     },
     {
+      "Sid": "BucketRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:GetRole",
+        "iam:DeleteRole",
+        "iam:TagRole",
+        "iam:UntagRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListInstanceProfilesForRole"
+      ],
+      "Resource": [
+        "arn:aws:iam::*:role/purple-access-TEAM_ID",
+        "arn:aws:iam::*:role/purple-read-TEAM_ID"
+      ]
+    },
+    {
+      "Sid": "ReadRoleInlinePolicy",
+      "Effect": "Allow",
+      "Action": [
+        "iam:PutRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:DeleteRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/purple-read-TEAM_ID"
+    },
+    {
+      "Sid": "AttachOnlyBucketPolicyToAccessRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/purple-access-TEAM_ID",
+      "Condition": {
+        "ArnLike": {
+          "iam:PolicyARN": "arn:aws:iam::*:policy/s3-BUCKET_NAME"
+        }
+      }
+    },
+    {
       "Sid": "BucketUser",
       "Effect": "Allow",
       "Action": [

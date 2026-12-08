@@ -21,6 +21,111 @@ variable "bucket_iam_user_name" {
   default = null
 }
 
+variable "create_iam_user" {
+  description = <<-EOT
+    Create the IAM user with an access key for the bucket, as before the assumable roles. Switch it off once every
+    client uses the access role; this removes the user, its key and the values of the s3_user_name, s3_access_key
+    and s3_secret_key outputs.
+  EOT
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "trusted_account_ids" {
+  description = "AWS accounts whose service roles and SSO sessions may assume the bucket roles. Defaults to the Purple account."
+  type        = list(string)
+  default     = ["731813700213"]
+  nullable    = false
+
+  validation {
+    condition     = length(var.trusted_account_ids) > 0 && alltrue([for id in var.trusted_account_ids : can(regex("^[0-9]{12}$", id))])
+    error_message = "trusted_account_ids must hold at least one 12-digit AWS account id."
+  }
+}
+
+variable "trusted_external_ids" {
+  description = <<-EOT
+    Ids of the Purple teams that use the bucket, passed by Purple as ExternalId when assuming the access role. The roles
+    are only created once this holds at least one id. The first id names the roles, so add further teams sharing
+    the bucket at the end of the list.
+  EOT
+  type        = list(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    # STS requires an ExternalId of at least 2 characters, and the first id has to fit into a 64-character role name
+    condition     = alltrue([for id in var.trusted_external_ids : can(regex("^[a-z0-9-]{2,50}$", id))])
+    error_message = "trusted_external_ids must hold team ids of 2 to 50 lower-case letters, digits and dashes, as Purple passes them; ExternalId is compared case-sensitively."
+  }
+}
+
+variable "trusted_service_role_path" {
+  description = "IAM path of the service roles in the trusted accounts that may assume the access role."
+  type        = string
+  default     = "/purple-service/"
+  nullable    = false
+
+  validation {
+    condition     = can(regex("^/([A-Za-z0-9_+=,.@-]+/)+$", var.trusted_service_role_path))
+    error_message = "trusted_service_role_path must be an IAM path such as /purple-service/, without wildcards."
+  }
+}
+
+variable "trusted_debug_principal_arns" {
+  description = <<-EOT
+    Principals in the trusted accounts that may assume the access role for debugging, besides the service roles.
+    null trusts the SSO role of the PurpleBucketDebug permission set in each trusted account; [] removes debug
+    access.
+  EOT
+  type        = list(string)
+  default     = null
+
+  validation {
+    condition     = alltrue([for arn in coalesce(var.trusted_debug_principal_arns, []) : can(regex("^arn:aws:iam::[0-9]{12}:role/(([A-Za-z0-9_+=,.@-]+/)*[A-Za-z0-9_+=,.@-]+|aws-reserved/sso[.]amazonaws[.]com/([*]|[a-z0-9-]+/)?AWSReservedSSO_[A-Za-z0-9_+=,.@-]+_[?]{16})$", arn))])
+    error_message = "trusted_debug_principal_arns must hold exact IAM role ARNs, or the SSO role pattern of one permission set (arn:aws:iam::<account id>:role/aws-reserved/sso.amazonaws.com/*AWSReservedSSO_<permission set>_????????????????, one ? per character of the role's 16-character suffix); in ArnLike a * also matches across / and _."
+  }
+}
+
+variable "trusted_read_principal_arns" {
+  description = <<-EOT
+    SSO roles in the trusted accounts that may assume the read role, which can only list and read the bucket. Only
+    people may assume it, as it takes no ExternalId.
+    null trusts the SSO role of the PurpleBucketRead permission set in each trusted account; [] removes the read
+    role.
+  EOT
+  type        = list(string)
+  default     = null
+
+  validation {
+    condition     = alltrue([for arn in coalesce(var.trusted_read_principal_arns, []) : can(regex("^arn:aws:iam::[0-9]{12}:role/aws-reserved/sso[.]amazonaws[.]com/([*]|[a-z0-9-]+/)?AWSReservedSSO_[A-Za-z0-9_+=,.@-]+_[?]{16}$", arn))])
+    error_message = "trusted_read_principal_arns must hold SSO role patterns of one permission set each (arn:aws:iam::<account id>:role/aws-reserved/sso.amazonaws.com/*AWSReservedSSO_<permission set>_????????????????): the read role takes no ExternalId, so it must only trust people."
+  }
+}
+
+variable "bucket_role_name" {
+  description = "Name of the access role. Defaults to purple-access-<first team id>. Purple can only assume roles named purple-access-*."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.bucket_role_name == null || can(regex("^purple-access-[A-Za-z0-9_+=,.@-]{1,50}$", var.bucket_role_name))
+    error_message = "bucket_role_name must start with purple-access- and be at most 64 characters long."
+  }
+}
+
+variable "bucket_read_role_name" {
+  description = "Name of the read role. Defaults to purple-read-<first team id>."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.bucket_read_role_name == null || can(regex("^purple-read-[A-Za-z0-9_+=,.@-]{1,52}$", var.bucket_read_role_name))
+    error_message = "bucket_read_role_name must start with purple-read- and be at most 64 characters long."
+  }
+}
+
 variable "bucket_additional_cloudfront_arns" {
   type     = list(string)
   default  = []
