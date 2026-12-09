@@ -9,7 +9,7 @@ Entries are derived from the Git tags of this repository.
 > Note: releases up to `v0.0.39` were tagged with a `v` prefix; from `0.0.40`
 > onward the prefix was dropped.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-09
 ### Added
 - An assumable role, `purple-access-<team id>`, replaces the IAM user's access key as the way Purple reaches the
   bucket. It holds the bucket policy and trusts the accounts in `trusted_account_ids` (the Purple account by
