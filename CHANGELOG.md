@@ -9,6 +9,29 @@ Entries are derived from the Git tags of this repository.
 > Note: releases up to `v0.0.39` were tagged with a `v` prefix; from `0.0.40`
 > onward the prefix was dropped.
 
+## [Unreleased]
+### Added
+- An assumable role, `purple-access-<team id>`, replaces the IAM user's access key as the way Purple reaches the
+  bucket. It holds the bucket policy and trusts the accounts in `trusted_account_ids` (the Purple account by
+  default), restricted to their service roles under `trusted_service_role_path` (`/purple-service/`) and to the SSO
+  role of the `PurpleBucketDebug` permission set, and only with one of `trusted_external_ids` (Purple team ids) as
+  ExternalId. The trust allows `sts:TagSession` in a statement of its own, which a caller with transitive session tags, such as an EKS Pod
+  Identity role, needs to chain into it. `trusted_debug_principal_arns = []` removes the debug access. Its ARN is the `s3_role_arn` output.
+- A read-only role, `purple-read-<team id>`, that can only list the bucket and read its objects (earlier versions included), assumable from the
+  SSO role of the `PurpleBucketRead` permission set. It needs no ExternalId, so the console's "Switch role" works for
+  it, and trusts only SSO roles. `trusted_read_principal_arns = []` removes it. Custom debug principals are exact
+  role ARNs or the SSO role pattern of one permission set, read principals only the latter. Its ARN is the `s3_read_role_arn` output.
+- Both roles are only created once `trusted_external_ids` is set, so applying this version without it changes
+  nothing. Their names can be overridden with `bucket_role_name` and `bucket_read_role_name`, keeping the
+  `purple-access-` and `purple-read-` prefixes.
+- `create_iam_user` (default `true`) switches the IAM user, its access key and its policy attachment off. The
+  `s3_user_name`, `s3_access_key` and `s3_secret_key` outputs are then `null`. A later major release switches it off
+  by default.
+- `deploy-policy-iam.json` covers the two roles, with a `TEAM_ID` placeholder next to `BUCKET_NAME`.
+### Changed
+- The IAM user, its access key and its policy attachment move to index `[0]` in the state. `moved` blocks carry them
+  over, so the existing key is kept.
+
 ## [0.6.0] - 2026-11-20
 ### Added
 - `public_key_prefixes` lists key prefixes of public objects, e.g. `public/assets/team-1/`. The module's distribution serves
