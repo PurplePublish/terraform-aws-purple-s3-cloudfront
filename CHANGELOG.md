@@ -9,7 +9,7 @@ Entries are derived from the Git tags of this repository.
 > Note: releases up to `v0.0.39` were tagged with a `v` prefix; from `0.0.40`
 > onward the prefix was dropped.
 
-## [Unreleased]
+## [0.7.2] - 2026-12-21
 ### Added
 - `access_policy_attached_elsewhere` (default `false`) for a shared bucket whose consuming stack attaches the bucket
   policy (`s3_access_policy_arn`) to its own roles: `create_iam_user = false` then works without
