@@ -40,9 +40,25 @@ locals {
     "dclid",
   ]
 
+  # The parameters of a CloudFront signed URL. On a behaviour with a trusted key group CloudFront
+  # checks them and drops them before it goes to the origin. On an unsigned behaviour (public/*,
+  # tts/*, the thumbnails, `public_key_prefixes`) they would be ordinary query strings and reach S3,
+  # which reads `Signature` as a second authentication next to the origin access control's SigV4
+  # and answers 400 "Only one auth mechanism allowed". catalog-api signs the URL of every non-public
+  # resource without knowing which behaviour serves its path, so these must never be forwarded.
+  # Query strings in the cache key reach the origin whatever the origin request policy says, so
+  # they are excluded from both; on signed behaviours this changes nothing.
+  cloudfront_signed_url_query_params = [
+    "Expires",
+    "Signature",
+    "Key-Pair-Id",
+    "Policy",
+  ]
+
   # `allExcept` requires a non-empty item list; the attribution parameters guarantee one.
   cloudfront_excluded_query_params = concat(
     local.cloudfront_attribution_query_params,
+    local.cloudfront_signed_url_query_params,
     var.cloudfront_exclude_tracking_params ? local.cloudfront_tracking_query_params : [],
   )
 }
