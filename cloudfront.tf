@@ -42,7 +42,8 @@ locals {
 
   # The parameters of a CloudFront signed URL. On a behaviour with a trusted key group CloudFront
   # checks them and drops them before it goes to the origin. On an unsigned behaviour (public/*,
-  # tts/*, the thumbnails, `public_key_prefixes`) they would be ordinary query strings and reach S3,
+  # tts/*, the thumbnails, `public_key_prefixes`, and the web package paths with
+  # `cloudfront_public_web`) they would be ordinary query strings and reach S3,
   # which reads `Signature` as a second authentication next to the origin access control's SigV4
   # and answers 400 "Only one auth mechanism allowed". catalog-api signs the URL of every non-public
   # resource without knowing which behaviour serves its path, so these must never be forwarded.

@@ -12,9 +12,10 @@ Entries are derived from the Git tags of this repository.
 ## [Unreleased]
 ### Fixed
 - The cache and origin request policies no longer forward the parameters of a CloudFront signed URL (`Expires`,
-  `Signature`, `Key-Pair-Id`, `Policy`) to the origin. On an unsigned behaviour (`public/*`, `tts/*`, the thumbnails,
-  `public_key_prefixes`) they reached S3, which answers a signed URL there with 400 "Only one auth mechanism allowed".
-  Signed behaviours are unchanged: CloudFront drops these parameters there anyway.
+  `Signature`, `Key-Pair-Id`, `Policy`) to the origin. On an unsigned behaviour (`public/*`, `tts/*`, the
+  thumbnails, `public_key_prefixes`, and the web package paths with `cloudfront_public_web`) they reached S3, which
+  answers a signed URL there with 400 "Only one auth mechanism allowed". Signed behaviours are unchanged: CloudFront
+  drops these parameters there anyway.
 
 ## [0.7.0] - 2026-12-09
 ### Added

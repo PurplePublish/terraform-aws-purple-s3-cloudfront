@@ -1,10 +1,11 @@
 # catalog-api redirects to CloudFront signed URLs (Expires, Signature, Key-Pair-Id, or Policy for a
 # custom policy). On a behaviour with a trusted key group CloudFront checks them and drops them
 # before it goes to the origin. On an unsigned behaviour (public/*, tts/*, thumbnails,
-# public_key_prefixes) they are ordinary query strings: forwarded to S3, which reads Signature as a
-# second authentication next to the origin access control's SigV4 and answers 400 "Only one auth
-# mechanism allowed" (BACKEND-11031). So neither policy may forward them; query strings in the cache
-# key reach the origin whatever the origin request policy says, so both lists need them.
+# public_key_prefixes, the web package paths with cloudfront_public_web) they are ordinary query
+# strings: forwarded to S3, which reads Signature as a second authentication next to the origin
+# access control's SigV4 and answers 400 "Only one auth mechanism allowed" (BACKEND-11031). So
+# neither policy may forward them; query strings in the cache key reach the origin whatever the
+# origin request policy says, so both lists need them.
 
 mock_provider "aws" {
   mock_data "aws_iam_policy_document" {
