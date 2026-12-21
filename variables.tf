@@ -32,6 +32,17 @@ variable "create_iam_user" {
   nullable    = false
 }
 
+variable "access_policy_attached_elsewhere" {
+  description = <<-EOT
+    The consuming stack attaches the bucket policy (s3_access_policy_arn) to its own roles, as for a shared bucket
+    that serves no single team. Such a bucket needs neither the IAM user nor the access role, so create_iam_user =
+    false then works without trusted_external_ids. Attach the policy to those roles before removing the user.
+  EOT
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "trusted_account_ids" {
   description = "AWS accounts whose service roles and SSO sessions may assume the bucket roles. Defaults to the Purple account."
   type        = list(string)

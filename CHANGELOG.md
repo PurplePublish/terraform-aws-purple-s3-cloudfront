@@ -9,6 +9,13 @@ Entries are derived from the Git tags of this repository.
 > Note: releases up to `v0.0.39` were tagged with a `v` prefix; from `0.0.40`
 > onward the prefix was dropped.
 
+## [Unreleased]
+### Added
+- `access_policy_attached_elsewhere` (default `false`) for a shared bucket whose consuming stack attaches the bucket
+  policy (`s3_access_policy_arn`) to its own roles: `create_iam_user = false` then works without
+  `trusted_external_ids`, so such a bucket can drop its IAM user without getting access roles nobody assumes. Without
+  it the module still refuses to remove the user while no role replaces it.
+
 ## [0.7.1] - 2026-12-21
 ### Fixed
 - The cache and origin request policies no longer forward the parameters of a CloudFront signed URL (`Expires`,
