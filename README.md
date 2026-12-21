@@ -71,6 +71,10 @@ Until now the module created an IAM user with an access key, handed to Purple th
 
 A later major release switches `create_iam_user` off by default.
 
+A shared bucket that Purple reaches through its own service roles, rather than as one team's bucket, needs neither
+the user nor the access role. Set `bucket_accessed_by_service_roles = true` there, and `create_iam_user = false`
+works without `trusted_external_ids`. Without it the module refuses to remove the user while no role replaces it.
+
 ## Cloudfront configuration
 
 * Default access using signed URLs

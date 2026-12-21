@@ -9,6 +9,13 @@ Entries are derived from the Git tags of this repository.
 > Note: releases up to `v0.0.39` were tagged with a `v` prefix; from `0.0.40`
 > onward the prefix was dropped.
 
+## [Unreleased]
+### Added
+- `bucket_accessed_by_service_roles` (default `false`) for a shared bucket that Purple reaches through its own
+  service roles: `create_iam_user = false` then works without `trusted_external_ids`, so such a bucket can drop its
+  IAM user without getting access roles nobody assumes. Without it the module still refuses to remove the user while
+  no role replaces it.
+
 ## [0.7.1] - 2026-12-21
 ### Fixed
 - The cache and origin request policies no longer forward the parameters of a CloudFront signed URL (`Expires`,

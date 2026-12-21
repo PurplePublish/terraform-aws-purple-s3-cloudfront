@@ -203,6 +203,25 @@ run "iam_user_can_be_switched_off" {
   }
 }
 
+run "shared_bucket_needs_neither_user_nor_role" {
+  command = plan
+
+  variables {
+    create_iam_user                  = false
+    bucket_accessed_by_service_roles = true
+  }
+
+  assert {
+    condition     = length(aws_iam_user.default) == 0 && length(aws_iam_access_key.default) == 0 && length(aws_iam_user_policy_attachment.bucket) == 0
+    error_message = "A bucket Purple reaches through its own service roles needs no IAM user"
+  }
+
+  assert {
+    condition     = length(aws_iam_role.access) == 0 && length(aws_iam_role.read) == 0
+    error_message = "Without trusted_external_ids no role may be created, also for a shared bucket"
+  }
+}
+
 run "role_name_override_must_keep_the_prefix" {
   command = plan
 

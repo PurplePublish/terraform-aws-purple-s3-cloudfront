@@ -32,6 +32,17 @@ variable "create_iam_user" {
   nullable    = false
 }
 
+variable "bucket_accessed_by_service_roles" {
+  description = <<-EOT
+    Purple reaches the bucket through roles outside this module, such as the service roles of a shared bucket that
+    serves no single team. Such a bucket needs neither the IAM user nor the access role, so create_iam_user = false
+    then works without trusted_external_ids.
+  EOT
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "trusted_account_ids" {
   description = "AWS accounts whose service roles and SSO sessions may assume the bucket roles. Defaults to the Purple account."
   type        = list(string)
