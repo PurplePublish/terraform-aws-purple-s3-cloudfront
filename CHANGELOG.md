@@ -9,7 +9,7 @@ Entries are derived from the Git tags of this repository.
 > Note: releases up to `v0.0.39` were tagged with a `v` prefix; from `0.0.40`
 > onward the prefix was dropped.
 
-## [Unreleased]
+## [0.7.1] - 2026-12-21
 ### Fixed
 - The cache and origin request policies no longer forward the parameters of a CloudFront signed URL (`Expires`,
   `Signature`, `Key-Pair-Id`, `Policy`) to the origin. On an unsigned behaviour (`public/*`, `tts/*`, the
