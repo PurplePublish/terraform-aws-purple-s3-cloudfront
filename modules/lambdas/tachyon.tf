@@ -32,7 +32,7 @@ module "tachyon" {
   function_name = "tachyon-${var.bucket_name}"
   description   = "Lambda@Edge Tachyon for ${var.bucket_name}"
   handler       = "lambda-handler.handler"
-  runtime       = "nodejs22.x"
+  runtime       = "nodejs24.x"
   # 30s is the hard ceiling AWS allows for an origin-request Lambda@Edge, so this cannot be raised.
   # Resizing must fit inside it - see tachyon_memory_size, which is the lever that actually helps.
   timeout                           = 30
@@ -40,7 +40,7 @@ module "tachyon" {
   lambda_at_edge                    = true
   publish                           = true
   create_package                    = false
-  local_existing_package            = "${path.module}/lambda/tachyon/tachyon-r56.zip"
+  local_existing_package            = "${path.module}/lambda/tachyon/tachyon-r64.zip"
   cloudwatch_logs_retention_in_days = 30
   attach_policy_jsons               = true
   number_of_policy_jsons            = 1
