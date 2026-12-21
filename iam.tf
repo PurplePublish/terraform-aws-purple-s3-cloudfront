@@ -36,11 +36,11 @@ resource "aws_iam_policy" "bucket" {
         (var.bucket_read_role_name == null || length(local.read_principal_arns) > 0) &&
         # A second bucket of the same team would otherwise reuse the first bucket's read role name
         (var.bucket_role_name == null || var.bucket_read_role_name != null || length(local.read_principal_arns) == 0) &&
-        # Without the user and without a role Purple would lose all access to the bucket, unless it reaches the bucket
-        # through roles of its own
-        (var.create_iam_user || length(var.trusted_external_ids) > 0 || var.bucket_accessed_by_service_roles)
+        # Without the user and without a role Purple would lose all access to the bucket, unless the consuming
+        # stack attaches the bucket policy to roles of its own
+        (var.create_iam_user || length(var.trusted_external_ids) > 0 || var.access_policy_attached_elsewhere)
       )
-      error_message = "create_iam_user = false (without bucket_accessed_by_service_roles), bucket_role_name and bucket_read_role_name need trusted_external_ids, bucket_read_role_name needs read principals, and bucket_role_name needs bucket_read_role_name while the read role exists."
+      error_message = "create_iam_user = false (without access_policy_attached_elsewhere), bucket_role_name and bucket_read_role_name need trusted_external_ids, bucket_read_role_name needs read principals, and bucket_role_name needs bucket_read_role_name while the read role exists."
     }
   }
 

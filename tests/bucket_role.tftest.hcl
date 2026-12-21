@@ -208,12 +208,12 @@ run "shared_bucket_needs_neither_user_nor_role" {
 
   variables {
     create_iam_user                  = false
-    bucket_accessed_by_service_roles = true
+    access_policy_attached_elsewhere = true
   }
 
   assert {
     condition     = length(aws_iam_user.default) == 0 && length(aws_iam_access_key.default) == 0 && length(aws_iam_user_policy_attachment.bucket) == 0
-    error_message = "A bucket Purple reaches through its own service roles needs no IAM user"
+    error_message = "A bucket whose policy the consuming stack attaches to its own roles needs no IAM user"
   }
 
   assert {
