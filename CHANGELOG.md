@@ -9,7 +9,7 @@ Entries are derived from the Git tags of this repository.
 > Note: releases up to `v0.0.39` were tagged with a `v` prefix; from `0.0.40`
 > onward the prefix was dropped.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-21
 ### Changed
 - The Tachyon Lambda@Edge runs on the `nodejs24.x` runtime, with Tachyon r64, the first build made on Node.js 24.
   Its handler is async, which Node.js 24 requires. Applying this publishes a new function version and moves every
